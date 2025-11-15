@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NueveAI - Gemini Chat API</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.2/marked.min.js"></script>
+    <style>
+        .typewriter {
+            border-right: 2px solid;
+            animation: typing 1s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #3b82f6 }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bg-gray-850 {
+            background-color: #1a202c;
+        }
+
+        /* Markdown Styles */
+        .markdown-content {
+            line-height: 1.6;
+        }
+
+        .markdown-content h1, 
+        .markdown-content h2, 
+        .markdown-content h3, 
+        .markdown-content h4 {
+            margin-top: 1em;
+            margin-bottom: 0.5em;
+            font-weight: 600;
+        }
+
+        .markdown-content h1 {
+            font-size: 1.5em;
+            border-bottom: 1px solid #4a5568;
+            padding-bottom: 0.3em;
+        }
+
+        .markdown-content h2 {
+            font-size: 1.3em;
+        }
+
+        .markdown-content h3 {
+            font-size: 1.1em;
+        }
+
+        .markdown-content p {
+            margin-bottom: 1em;
+        }
+
+        .markdown-content ul, 
+        .markdown-content ol {
+            margin-bottom: 1em;
+            padding-left: 2em;
+        }
+
+        .markdown-content li {
+            margin-bottom: 0.5em;
+        }
+
+        .markdown-content blockquote {
+            border-left: 4px solid #4a5568;
+            padding-left: 1em;
+            margin: 1em 0;
+            color: #a0aec0;
+            font-style: italic;
+        }
+
+        .markdown-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1em 0;
+        }
+
+        .markdown-content th, 
+        .markdown-content td {
+            border: 1px solid #4a5568;
+            padding: 0.5em;
+            text-align: left;
+        }
+
+        .markdown-content th {
+            background-color: #2d3748;
+        }
+
+        .markdown-content code:not(pre code) {
+            background-color: #2d3748;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+            font-size: 0.9em;
+            color: #e5e7eb;
+        }
+
+        .markdown-content pre {
+            background-color: #1a202c;
+            border: 1px solid #4a5568;
+            border-radius: 6px;
+            padding: 1em;
+            margin: 1em 0;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .markdown-content pre code {
+            background: none;
+            padding: 0;
+            color: #e5e7eb;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.5em;
+            right: 0.5em;
+            background: #374151;
+            border: 1px solid #4b5563;
+            color: #d1d5db;
+            padding: 0.25em 0.75em;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75em;
+            opacity: 0;
+            transition: all 0.2s;
+            z-index: 10;
+        }
+
+        .code-block:hover .copy-btn {
+            opacity: 1;
+        }
+
+        .copy-btn:hover {
+            background: #4b5563;
+            border-color: #6b7280;
+        }
+
+        .chat-message {
+            max-width: 85%;
+        }
+
+        @media (max-width: 768px) {
+            .chat-message {
+                max-width: 95%;
+            }
+        }
+
+        /* Loading animation */
+        .loading-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .loading-dots div {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #60a5fa;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dots div:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots div:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { 
+                transform: scale(0);
+            } 40% { 
+                transform: scale(1.0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent mb-4">
+                <i class="fas fa-robot mr-3"></i>NueveAI
+            </h1>
+            <p class="text-gray-300 text-lg">Advanced AI Chat API with Specialized Personalities</p>
+        </header>
+
+        <!-- API Key Section -->
+        <div class="bg-gray-800 rounded-lg p-6 mb-8 shadow-lg fade-in">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-semibold mb-2">
+                        <i class="fas fa-key mr-2 text-yellow-400"></i>API Key Management
+                    </h2>
+                    <p class="text-gray-400 text-sm">Generate your API key or use predefined keys</p>
+                </div>
+                <div class="flex gap-4">
+                    <button id="generateKeyBtn" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg transition flex items-center">
+                        <i class="fas fa-plus mr-2"></i>Generate Key
+                    </button>
+                    <button id="keyInfoBtn" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition flex items-center">
+                        <i class="fas fa-info-circle mr-2"></i>Key Info
+                    </button>
+                </div>
+            </div>
+            
+            <div id="keySection" class="mt-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <h3 class="font-semibold text-yellow-400 mb-2">Predefined Keys</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="font-mono text-sm">nieveaiznx</span>
+                                <span class="text-green-400">500/h</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-mono text-sm">xvzs</span>
+                                <span class="text-green-400">700/h</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="generatedKeyDisplay" class="bg-gray-700 p-4 rounded-lg hidden">
+                        <h3 class="font-semibold text-green-400 mb-2">Your Generated Key</h3>
+                        <div class="flex items-center justify-between">
+                            <code id="generatedKey" class="bg-gray-800 px-2 py-1 rounded text-sm font-mono"></code>
+                            <button id="copyKeyBtn" class="text-blue-400 hover:text-blue-300 ml-2">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <div class="text-xs text-gray-400 mt-2">Limit: <span id="keyLimit" class="text-green-400">1000/h</span></div>
+                    </div>
+                    
+                    <div id="keyInfoDisplay" class="bg-gray-700 p-4 rounded-lg hidden">
+                        <h3 class="font-semibold text-blue-400 mb-2">Key Information</h3>
+                        <div id="keyInfoContent" class="text-sm"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Interface -->
+        <div class="bg-gray-800 rounded-lg shadow-lg overflow-hidden fade-in">
+            <div class="p-6 border-b border-gray-700">
+                <h2 class="text-2xl font-semibold flex items-center">
+                    <i class="fas fa-comments mr-3 text-blue-400"></i>Chat Interface
+                </h2>
+                
+                <!-- Mode Selection -->
+                <div class="mt-4 flex flex-wrap gap-4">
+                    <label class="flex items-center cursor-pointer">
+                        <input type="radio" name="mode" value="coding" checked class="mr-2">
+                        <span class="flex items-center">
+                            <i class="fas fa-code mr-2 text-green-400"></i>Coding Mode
+                        </span>
+                    </label>
+                    <label class="flex items-center cursor-pointer">
+                        <input type="radio" name="mode" value="assistant" class="mr-2">
+                        <span class="flex items-center">
+                            <i class="fas fa-assistive-listening-systems mr-2 text-yellow-400"></i>Assistant Mode
+                        </span>
+                    </label>
+                    <label class="flex items-center cursor-pointer">
+                        <input type="radio" name="mode" value="normal" class="mr-2">
+                        <span class="flex items-center">
+                            <i class="fas fa-comment mr-2 text-blue-400"></i>Normal Mode
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chatMessages" class="h-96 overflow-y-auto p-6 space-y-4 bg-gray-850">
+                <div class="text-center text-gray-500 py-8">
+                    <i class="fas fa-robot text-4xl mb-4 text-blue-400"></i>
+                    <p>Welcome to NueveAI! Start a conversation by typing below.</p>
+                    <p class="text-sm mt-2 text-gray-400">Try asking: "Create a calculator using Tailwind CSS"</p>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-6 border-t border-gray-700">
+                <div class="flex gap-4 mb-4">
+                    <input type="text" id="apiKeyInput" placeholder="Enter your API key" 
+                           class="flex-1 bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500 text-white"
+                           value="nieveaiznx">
+                    <button id="testKeyBtn" class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg transition flex items-center whitespace-nowrap">
+                        <i class="fas fa-test-tube mr-2"></i>Test Key
+                    </button>
+                </div>
+                
+                <div class="flex gap-4">
+                    <input type="text" id="messageInput" placeholder="Type your message..." 
+                           class="flex-1 bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500 text-white"
+                           value="Create a calculator using Tailwind CSS">
+                    <button id="sendBtn" class="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg transition flex items-center">
+                        <i class="fas fa-paper-plane mr-2"></i>Send
+                    </button>
+                </div>
+                
+                <!-- Usage Stats -->
+                <div id="usageStats" class="mt-4 text-sm text-gray-400 hidden">
+                    <div class="flex justify-between items-center">
+                        <span>Usage: <span id="usedCount">0</span>/<span id="totalLimit">0</span> requests</span>
+                        <span id="remainingCount" class="font-semibold"></span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
+                        <div id="usageBar" class="bg-green-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Documentation -->
+        <div class="mt-8 bg-gray-800 rounded-lg p-6 shadow-lg fade-in">
+            <h2 class="text-2xl font-semibold mb-4 flex items-center">
+                <i class="fas fa-book mr-3 text-green-400"></i>API Documentation
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-lg font-semibold mb-3 text-blue-400">Endpoint</h3>
+                    <code class="bg-gray-900 p-3 rounded-lg block text-sm overflow-x-auto">
+                        GET /api/v1?prompt=YOUR_PROMPT&mode=coding&key=YOUR_API_KEY
+                    </code>
+                    
+                    <h3 class="text-lg font-semibold mt-4 mb-3 text-green-400">Parameters</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><strong>prompt</strong> (required): Your message to the AI</li>
+                        <li><strong>mode</strong> (optional): coding, assistant, normal</li>
+                        <li><strong>key</strong> (required): Your API key</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-3 text-yellow-400">Response Format</h3>
+                    <pre class="bg-gray-900 p-3 rounded-lg text-sm overflow-x-auto"><code>{
+  "success": true,
+  "response": "AI response text",
+  "mode": "coding",
+  "usage": {
+    "used": 45,
+    "limit": 500,
+    "remaining": 455
+  }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configure marked for Markdown parsing
+        marked.setOptions({
+            highlight: function(code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    try {
+                        return hljs.highlight(code, { language: lang }).value;
+                    } catch (err) {
+                        console.warn('Highlight error for language:', lang, err);
+                    }
+                }
+                return hljs.highlightAuto(code).value;
+            },
+            breaks: true,
+            gfm: true
+        });
+
+        // DOM Elements
+        const generateKeyBtn = document.getElementById('generateKeyBtn');
+        const keyInfoBtn = document.getElementById('keyInfoBtn');
+        const generatedKeyDisplay = document.getElementById('generatedKeyDisplay');
+        const generatedKey = document.getElementById('generatedKey');
+        const copyKeyBtn = document.getElementById('copyKeyBtn');
+        const keyInfoDisplay = document.getElementById('keyInfoDisplay');
+        const keyInfoContent = document.getElementById('keyInfoContent');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const testKeyBtn = document.getElementById('testKeyBtn');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        const usageStats = document.getElementById('usageStats');
+        const usedCount = document.getElementById('usedCount');
+        const totalLimit = document.getElementById('totalLimit');
+        const remainingCount = document.getElementById('remainingCount');
+        const usageBar = document.getElementById('usageBar');
+
+        // Generate API Key
+        generateKeyBtn.addEventListener('click', async () => {
+            try {
+                showNotification('Generating API key...', 'info');
+                const response = await fetch('/api/generate-key');
+                const data = await response.json();
+                
+                if (data.success) {
+                    generatedKey.textContent = data.key;
+                    apiKeyInput.value = data.key;
+                    generatedKeyDisplay.classList.remove('hidden');
+                    showNotification('API key generated successfully!', 'success');
+                    updateUsageStats(data.limit, 0);
+                } else {
+                    showNotification('Failed to generate key: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showNotification('Error generating key: ' + error.message, 'error');
+            }
+        });
+
+        // Copy Key to Clipboard
+        copyKeyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(generatedKey.textContent);
+            showNotification('API key copied to clipboard!', 'success');
+        });
+
+        // Get Key Information
+        keyInfoBtn.addEventListener('click', async () => {
+            const key = apiKeyInput.value.trim();
+            if (!key) {
+                showNotification('Please enter an API key first', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/key-info/${key}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    keyInfoContent.innerHTML = `
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span>Used:</span>
+                                <span class="text-yellow-400">${data.used}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Limit:</span>
+                                <span class="text-green-400">${data.limit}/h</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Remaining:</span>
+                                <span class="text-blue-400">${data.remaining}</span>
+                            </div>
+                        </div>
+                    `;
+                    keyInfoDisplay.classList.remove('hidden');
+                    updateUsageStats(data.limit, data.used);
+                } else {
+                    showNotification(data.error, 'error');
+                }
+            } catch (error) {
+                showNotification('Error fetching key info: ' + error.message, 'error');
+            }
+        });
+
+        // Test API Key
+        testKeyBtn.addEventListener('click', async () => {
+            const key = apiKeyInput.value.trim();
+            if (!key) {
+                showNotification('Please enter an API key', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/key-info/${key}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('API key is valid!', 'success');
+                    updateUsageStats(data.limit, data.used);
+                } else {
+                    showNotification('Invalid API key', 'error');
+                    usageStats.classList.add('hidden');
+                    keyInfoDisplay.classList.add('hidden');
+                    generatedKeyDisplay.classList.add('hidden');
+                }
+            } catch (error) {
+                showNotification('Error testing key: ' + error.message, 'error');
+            }
+        });
+
+        // Send Message
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        async function sendMessage() {
+            const prompt = messageInput.value.trim();
+            const key = apiKeyInput.value.trim();
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+
+            if (!prompt) {
+                showNotification('Please enter a message', 'warning');
+                return;
+            }
+
+            if (!key) {
+                showNotification('Please enter an API key', 'warning');
+                return;
+            }
+
+            // Add user message to chat
+            addMessageToChat('user', prompt);
+            messageInput.value = '';
+
+            // Show loading indicator
+            const loadingId = addMessageToChat('assistant', `
+                <div class="flex items-center space-x-3 text-gray-400">
+                    <div class="loading-dots">
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                    </div>
+                    <span>NueveAI is thinking...</span>
+                </div>
+            `);
+
+            try {
+                const response = await fetch(`/api/v1?prompt=${encodeURIComponent(prompt)}&mode=${mode}&key=${key}`);
+                const data = await response.json();
+
+                // Remove loading indicator
+                const loadingElement = document.getElementById(loadingId);
+                if (loadingElement) loadingElement.remove();
+
+                if (data.success) {
+                    addMessageToChat('assistant', data.response, true);
+                    updateUsageStats(data.usage.limit, data.usage.used);
+                } else {
+                    addMessageToChat('assistant', `
+                        <div class="text-red-400 flex items-center">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            <span>Error: ${data.error}</span>
+                        </div>
+                    `);
+                }
+            } catch (error) {
+                const loadingElement = document.getElementById(loadingId);
+                if (loadingElement) loadingElement.remove();
+                addMessageToChat('assistant', `
+                    <div class="text-red-400 flex items-center">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        <span>Network error: ${error.message}</span>
+                    </div>
+                `);
+            }
+        }
+
+        function addMessageToChat(sender, message, isMarkdown = false) {
+            const messageId = 'msg-' + Date.now();
+            const messageDiv = document.createElement('div');
+            messageDiv.id = messageId;
+            messageDiv.className = `fade-in flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+            
+            let messageContent;
+            if (isMarkdown && sender === 'assistant') {
+                try {
+                    // Parse Markdown and add copy buttons to code blocks
+                    let parsedMessage = marked.parse(message);
+                    
+                    // Add copy buttons to code blocks
+                    parsedMessage = parsedMessage.replace(
+                        /<pre><code class="([^"]*)">([\s\S]*?)<\/code><\/pre>/g,
+                        (match, lang, code) => {
+                            const escapedCode = code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                            return `
+                                <div class="code-block relative">
+                                    <button class="copy-btn" onclick="copyCode(this)">
+                                        <i class="fas fa-copy mr-1"></i>Copy
+                                    </button>
+                                    <pre><code class="${lang}">${escapedCode}</code></pre>
+                                </div>
+                            `;
+                        }
+                    );
+                    
+                    messageContent = `
+                        <div class="chat-message bg-gray-700 rounded-lg p-4">
+                            <div class="flex items-center mb-3">
+                                <i class="fas fa-robot mr-2 text-green-400"></i>
+                                <span class="font-semibold text-green-400">
+                                    NueveAI
+                                </span>
+                            </div>
+                            <div class="markdown-content text-gray-100">${parsedMessage}</div>
+                        </div>
+                    `;
+                } catch (error) {
+                    console.error('Markdown parsing error:', error);
+                    // Fallback to plain text if Markdown parsing fails
+                    messageContent = `
+                        <div class="chat-message bg-gray-700 rounded-lg p-4">
+                            <div class="flex items-center mb-2">
+                                <i class="fas fa-robot mr-2 text-green-400"></i>
+                                <span class="font-semibold text-green-400">
+                                    NueveAI
+                                </span>
+                            </div>
+                            <div class="text-gray-100 whitespace-pre-wrap">${message}</div>
+                        </div>
+                    `;
+                }
+            } else {
+                messageContent = `
+                    <div class="chat-message ${sender === 'user' ? 'bg-blue-600' : 'bg-gray-700'} rounded-lg p-4">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-${sender === 'user' ? 'user' : 'robot'} mr-2 ${sender === 'user' ? 'text-blue-300' : 'text-green-400'}"></i>
+                            <span class="font-semibold ${sender === 'user' ? 'text-blue-300' : 'text-green-400'}">
+                                ${sender === 'user' ? 'You' : 'NueveAI'}
+                            </span>
+                        </div>
+                        <div class="text-gray-100 whitespace-pre-wrap">${message}</div>
+                    </div>
+                `;
+            }
+            
+            messageDiv.innerHTML = messageContent;
+            chatMessages.appendChild(messageDiv);
+            
+            // Highlight code blocks
+            if (isMarkdown) {
+                setTimeout(() => {
+                    messageDiv.querySelectorAll('pre code').forEach((block) => {
+                        hljs.highlightElement(block);
+                    });
+                }, 100);
+            }
+            
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return messageId;
+        }
+
+        // Copy code to clipboard
+        window.copyCode = function(button) {
+            const codeBlock = button.parentElement.querySelector('code');
+            const codeText = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(codeText).then(() => {
+                const originalText = button.innerHTML;
+                const originalBg = button.style.background;
+                button.innerHTML = '<i class="fas fa-check mr-1"></i>Copied!';
+                button.style.background = '#10B981';
+                button.style.borderColor = '#10B981';
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.style.background = originalBg;
+                    button.style.borderColor = '#4b5563';
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy code: ', err);
+                showNotification('Failed to copy code to clipboard', 'error');
+            });
+        };
+
+        function updateUsageStats(limit, used) {
+            usedCount.textContent = used;
+            totalLimit.textContent = limit;
+            const remaining = limit - used;
+            remainingCount.textContent = `${remaining} remaining`;
+            remainingCount.className = remaining < 100 ? 'font-semibold text-red-400' : 'font-semibold text-green-400';
+            
+            const usagePercentage = (used / limit) * 100;
+            usageBar.style.width = `${Math.min(usagePercentage, 100)}%`;
+            usageBar.className = `h-2 rounded-full transition-all duration-500 ${
+                usagePercentage > 90 ? 'bg-red-500' : 
+                usagePercentage > 75 ? 'bg-yellow-500' : 'bg-green-500'
+            }`;
+            
+            usageStats.classList.remove('hidden');
+        }
+
+        function showNotification(message, type) {
+            // Remove existing notifications
+            document.querySelectorAll('.notification').forEach(n => n.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 fade-in ${
+                type === 'success' ? 'bg-green-600' :
+                type === 'error' ? 'bg-red-600' :
+                type === 'warning' ? 'bg-yellow-600' : 'bg-blue-600'
+            }`;
+            
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} mr-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.add('opacity-0', 'transition-opacity', 'duration-500');
+                setTimeout(() => notification.remove(), 500);
+            }, 3000);
+        }
+
+        // Initialize with example key
+        updateUsageStats(500, 0);
+
+        // Auto-test the key on load
+        setTimeout(() => {
+            testKeyBtn.click();
+        }, 1000);
+    </script>
+</body>
+</html>
